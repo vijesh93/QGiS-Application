@@ -49,3 +49,6 @@ frontend/src/config/legal.json
 server-hosting-notes.txt
 deployment-report.txt
 apps-readme-server-copy.txt
+
+# Tutorials files
+data/async_tutorials/
