@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Settings2, Search, X, ChevronDown, ChevronLeft, Eye, EyeOff } from 'lucide-react';
-import { APP_TITLE } from '../constants/brand';
+import { APP_TITLE, APP_SUBTITLE } from '../constants/brand';
+import { translateCategoryHeading, translateLayerDisplayName } from '../utils/displayLabels';
+import { getCategoryInfo, getVariableInfo } from '../constants/infoContent';
+import InfoButton from './InfoButton';
 
 // One accent colour per category, cycling if there are more than 8 categories
 const CATEGORY_COLORS = [
@@ -87,7 +90,10 @@ const Sidebar = ({
             className="h-8 w-auto flex-shrink-0"
             onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/logo-placeholder.svg'; }}
           />
-          <h1 className="text-lg font-bold tracking-tight">{APP_TITLE}</h1>
+          <div className="leading-tight">
+            <h1 className="text-lg font-bold tracking-tight">{APP_TITLE}</h1>
+            <p className="text-[11px] font-normal text-bawu-grau-4 tracking-wide">{APP_SUBTITLE}</p>
+          </div>
         </div>
         {/* Total raster count badge */}
         {rasterCount !== null && (
@@ -95,7 +101,7 @@ const Sidebar = ({
             <span className="text-bawu-gelb font-mono font-bold text-sm">
               {rasterCount.toLocaleString()}
             </span>
-            <span className="text-bawu-grau-4 text-xs uppercase tracking-widest">layers</span>
+            <span className="text-bawu-grau-4 text-xs uppercase tracking-widest">Layer</span>
           </div>
         )}
       </div>
@@ -104,11 +110,11 @@ const Sidebar = ({
       <div className="p-5 border-b border-bawu-grau-6">
         <div className="flex items-center gap-2 mb-3 text-bawu-grau-3">
           <Settings2 size={15} />
-          <span className="text-xs font-semibold uppercase tracking-wider">Map Controls</span>
+          <span className="text-xs font-semibold uppercase tracking-wider">Karteneinstellungen</span>
         </div>
         <div className="bg-bawu-grau-6 p-4 rounded-lg border border-bawu-grau-5">
           <label className="block text-sm font-medium mb-3">
-            Base Map Transparency
+            Transparenz Hintergrundkarte
           </label>
           <input
             type="range"
@@ -165,7 +171,7 @@ const Sidebar = ({
           <Search size={13} className="text-bawu-grau-4 flex-shrink-0" />
           <input
             type="text"
-            placeholder="Search layers…"
+            placeholder="Klimavariable suchen"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="flex-1 bg-transparent border-none outline-none text-sm text-white placeholder-bawu-grau-4"
@@ -189,13 +195,13 @@ const Sidebar = ({
               {/* Animated pulse dot */}
               <span className="w-2 h-2 rounded-full bg-bawu-gelb animate-pulse flex-shrink-0" />
               <span className="text-xs text-bawu-grau-3 flex-1">
-                {activeCount} active layer{activeCount !== 1 ? 's' : ''}
+                Sichtbare Layer: {activeCount}
               </span>
               <button
                 onClick={clearAllLayers}
                 className="text-xs text-bawu-grau-4 border border-bawu-grau-5 rounded px-2 py-0.5 hover:border-bawu-fehler-hell hover:text-bawu-fehler-hell transition-colors"
               >
-                Clear all
+                Alle entfernen
               </button>
             </div>
           )}
@@ -292,20 +298,45 @@ function CategorySection({
   activeLayers, opacities,
   onToggleCategory, onToggleLayer, onSetOpacity,
 }) {
+  const categoryInfo = getCategoryInfo(category);
   return (
     <div className="border-b border-bawu-grau-6">
-      {/* Category header button */}
-      <button
+      {/* Category header — a div (not a <button>) because it contains its
+          own nested InfoButton <button>; nesting a real <button> inside a
+          <button> is invalid HTML and browsers mangle it, so keyboard
+          activation is wired up manually instead. */}
+      <div
+        role="button"
+        tabIndex={0}
         onClick={onToggleCategory}
-        className="w-full flex items-center gap-2 px-4 py-2.5 text-left hover:bg-bawu-grau-6/60 transition-colors group"
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggleCategory(); }
+        }}
+        className="w-full flex items-center gap-2 px-4 py-2.5 text-left hover:bg-bawu-grau-6/60 transition-colors group cursor-pointer"
       >
         {/* Coloured accent bar */}
         <span
           className="w-0.5 h-4 rounded-full flex-shrink-0"
           style={{ background: color }}
         />
-        <span className="flex-1 text-xs font-semibold uppercase tracking-wider text-bawu-grau-3 group-hover:text-white transition-colors">
-          {category}
+        {/* Two-line layout for scenario categories (SSP2-4.5/SSP3-7.0): the
+            code on top, the scenario's short name + info button below it —
+            cramming both onto one uppercase, tracking-wider line overflowed
+            the sidebar's width. Categories with no `heading` (Bezugszeitraum)
+            keep the single-line layout with the info button inline. */}
+        <span className="flex-1 min-w-0 leading-tight">
+          <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-bawu-grau-3 group-hover:text-white transition-colors">
+            {translateCategoryHeading(category)}
+            {categoryInfo && !categoryInfo.heading && (
+              <InfoButton id={`category:${category}`} title={categoryInfo.title} body={categoryInfo.body} />
+            )}
+          </span>
+          {categoryInfo?.heading && (
+            <span className="flex items-center gap-1.5 text-[11px] font-normal normal-case tracking-normal text-bawu-grau-4">
+              {categoryInfo.heading}
+              <InfoButton id={`category:${category}`} title={categoryInfo.title} body={categoryInfo.body} />
+            </span>
+          )}
         </span>
         {/* Active layer dot + count */}
         <span className="flex items-center gap-1 text-xs font-mono text-bawu-grau-4">
@@ -322,17 +353,26 @@ function CategorySection({
           size={14}
           className={`text-bawu-grau-4 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
         />
-      </button>
+      </div>
 
       {/* Subcategory + layer rows */}
       {isExpanded && (
         <div className="pb-1">
-          {Object.entries(subgroups).map(([subcategory, layers]) => (
+          {Object.entries(subgroups).map(([subcategory, layers]) => {
+            const variableInfo = getVariableInfo(subcategory);
+            return (
             <div key={subcategory}>
               {/* Subcategory label (only shown if non-empty) */}
               {subcategory && (
-                <div className="px-4 pl-7 pt-2 pb-1 text-xs font-semibold uppercase tracking-widest text-bawu-grau-4">
+                <div className="px-4 pl-7 pt-2 pb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-bawu-grau-4">
                   {subcategory}
+                  {variableInfo && (
+                    <InfoButton
+                      id={`variable:${category}:${subcategory}`}
+                      title={variableInfo.title}
+                      body={variableInfo.body}
+                    />
+                  )}
                 </div>
               )}
               {/* Individual layer rows */}
@@ -348,7 +388,8 @@ function CategorySection({
                 />
               ))}
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
@@ -390,7 +431,7 @@ function LayerRow({ layer, isActive, opacity, accentColor, onToggle, onOpacityCh
 
         {/* Layer name + metadata tags */}
         <div className="flex-1 min-w-0">
-          <span className="text-sm text-bawu-grau-2 block truncate">{layer.name}</span>
+          <span className="text-sm text-bawu-grau-2 block truncate">{translateLayerDisplayName(layer.name)}</span>
           <div className="flex gap-1 mt-0.5 flex-wrap">
             {layer.resolution && (
               <span className="text-bawu-grau-4 font-mono text-xs bg-bawu-grau-6 border border-bawu-grau-5 rounded px-1">

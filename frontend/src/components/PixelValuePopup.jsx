@@ -6,6 +6,7 @@
 
 import React from 'react';
 import { formatBandLabel } from '../utils/bandLabel';
+import { translateLayerDisplayName } from '../utils/displayLabels';
 
 function formatValue(v) {
   if (v === null || v === undefined || Number.isNaN(v)) return 'No data';
@@ -88,7 +89,7 @@ export default function PixelValuePopup({ x, y, layer, selectedBand, values, loa
             letterSpacing: '0.07em', textTransform: 'uppercase',
             color: '#BBB6B5', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
           }}>
-            {layer.name}
+            {translateLayerDisplayName(layer.name)}
           </div>
         </div>
         <button

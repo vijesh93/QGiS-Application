@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { APP_TITLE } from '../constants/brand';
+import { APP_TITLE, APP_SUBTITLE } from '../constants/brand';
 
 // Branded top bar, used on the legal pages only (the map route uses the
 // Sidebar's own header instead — see App.jsx for why).
@@ -18,6 +18,9 @@ export default function Header() {
         />
         <span className="font-bawu-sans text-white font-semibold text-sm sm:text-base tracking-tight">
           {APP_TITLE}
+          <span className="ml-1.5 font-normal text-bawu-grau-4 text-xs sm:text-sm tracking-wide">
+            {APP_SUBTITLE}
+          </span>
         </span>
       </Link>
     </header>

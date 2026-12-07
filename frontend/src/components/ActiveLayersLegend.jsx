@@ -9,6 +9,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { formatBandLabel } from '../utils/bandLabel';
+import { translateCategoryLabel, translateLayerDisplayName } from '../utils/displayLabels';
 
 const CATEGORY_COLORS = [
   '#4FC3F7', '#81C784', '#FFB74D', '#F48FB1',
@@ -172,7 +173,7 @@ export default function ActiveLayersLegend({
           letterSpacing: '0.07em', textTransform: 'uppercase',
           color: '#BBB6B5',
         }}>
-          Active Layers
+          Sichtbare Layer
         </span>
         <span style={{
           fontSize: '11px', fontWeight: 700,
@@ -234,14 +235,14 @@ export default function ActiveLayersLegend({
                         color: '#918C8C', marginBottom: '1px',
                         whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                       }}>
-                        {[layer.category, layer.subcategory].filter(Boolean).join(' · ')}
+                        {[translateCategoryLabel(layer.category), layer.subcategory].filter(Boolean).join(' · ')}
                       </div>
                     )}
                     <div style={{
                       fontSize: '12px', color: '#E4E0E0',
                       whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                     }}>
-                      {layer.name}
+                      {translateLayerDisplayName(layer.name)}
                     </div>
                   </div>
                   {/* "TOP" badge button — pins this layer above every other
