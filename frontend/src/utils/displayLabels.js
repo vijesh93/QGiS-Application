@@ -18,15 +18,17 @@ export function translateCategoryLabel(category) {
 }
 
 // Fuller heading used only in the Sidebar's layer-browser category header,
-// which has room for it — prefixes the scenario code with "Klimaszenarien"
-// so SSP2-4.5/SSP3-7.0 read as climate scenarios rather than bare codes.
-// Deliberately NOT used in the compact Active Layers panel label
-// (translateCategoryLabel above), which has no room for it and would just
-// truncate it away.
+// which has room for it — prefixes the scenario code with "Klimaszenario"
+// (singular — each category header names exactly one scenario, so the
+// earlier "Klimaszenarien" plural was grammatically wrong, caught in
+// stakeholder review) so SSP2-4.5/SSP3-7.0 read as climate scenarios rather
+// than bare codes. Deliberately NOT used in the compact Active Layers panel
+// label (translateCategoryLabel above), which has no room for it and would
+// just truncate it away.
 const CATEGORY_HEADINGS = {
   reference: 'Bezugszeitraum',
-  'ssp2-4.5': 'Klimaszenarien SSP2-4.5',
-  'ssp3-7.0': 'Klimaszenarien SSP3-7.0',
+  'ssp2-4.5': 'Klimaszenario SSP2-4.5',
+  'ssp3-7.0': 'Klimaszenario SSP3-7.0',
 };
 
 export function translateCategoryHeading(category) {
