@@ -1,6 +1,7 @@
 import { Routes, Route, Outlet } from 'react-router-dom';
 import Header from './components/Header';
 import MapPage from './pages/MapPage';
+import ProjektInfo from './pages/ProjektInfo';
 import Impressum from './pages/Impressum';
 import Datenschutz from './pages/Datenschutz';
 import Barrierefreiheit from './pages/Barrierefreiheit';
@@ -37,6 +38,7 @@ function App() {
       <Routes>
         <Route path="/" element={<MapPage />} />
         <Route element={<LegalLayout />}>
+          <Route path="/projektinfo" element={<ProjektInfo />} />
           <Route path="/impressum" element={<Impressum />} />
           <Route path="/datenschutz" element={<Datenschutz />} />
           <Route path="/barrierefreiheit" element={<Barrierefreiheit />} />

@@ -270,6 +270,10 @@ const Sidebar = ({
           <span>{APP_TITLE}</span>
           <span>·</span>
           <span>© {new Date().getFullYear()}</span>
+          <span>·</span>
+          <Link to="/projektinfo" className="hover:text-bawu-grau-2 hover:underline">
+            Projektinfo
+          </Link>
         </div>
         <nav aria-label="Rechtliche Seiten" className="flex gap-3">
           <Link to="/impressum" className="hover:text-bawu-grau-2 hover:underline">
