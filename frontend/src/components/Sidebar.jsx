@@ -64,8 +64,12 @@ const Sidebar = ({
   }, [masterTimePct]);
   const commitMasterTime = (e) => onMasterTimeChange(Number(e.target.value));
 
+  // w-96 (not the original w-80): the longest German variable names (e.g.
+  // "Höchsttemperatur des wärmsten Monats (°C)") wrapped their "(°C)" unit
+  // onto its own line at 320px, pushing the info button down with it — see
+  // the subcategory label below.
   return (
-    <aside className={`${collapsed ? 'w-12' : 'w-80'} relative transition-all duration-300 ease-in-out bg-bawu-schwarz text-white font-bawu-sans h-full flex flex-col shadow-xl z-10 flex-shrink-0`}>
+    <aside className={`${collapsed ? 'w-12' : 'w-96'} relative transition-all duration-300 ease-in-out bg-bawu-schwarz text-white font-bawu-sans h-full flex flex-col shadow-xl z-10 flex-shrink-0`}>
 
       {/* ── Collapse/expand toggle — always rendered, rides the aside's own
            width transition so it ends up pinned to the screen's left edge
@@ -366,10 +370,14 @@ function CategorySection({
             const variableInfo = getVariableInfo(subcategory);
             return (
             <div key={subcategory}>
-              {/* Subcategory label (only shown if non-empty) */}
+              {/* Subcategory label (only shown if non-empty). Shows the
+                  variable's full German name (e.g. "Jahresdurchschnitts-
+                  temperatur (°C)") rather than the raw code ("bio01") —
+                  no longer forced uppercase/tracking-widest like a short
+                  code tag, since it's now a readable phrase that can wrap. */}
               {subcategory && (
-                <div className="px-4 pl-7 pt-2 pb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-bawu-grau-4">
-                  {subcategory}
+                <div className="px-4 pl-7 pt-2 pb-1 flex items-center gap-1.5 text-xs font-semibold text-bawu-grau-4">
+                  {variableInfo?.name || subcategory}
                   {variableInfo && (
                     <InfoButton
                       id={`variable:${category}:${subcategory}`}

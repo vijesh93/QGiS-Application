@@ -54,3 +54,17 @@ export function translateLayerDisplayName(name) {
   const kind = KIND_LABELS[match[1].toLowerCase()];
   return `${kind} ${match[2]}–${match[3]}`;
 }
+
+// Pixel-value popup row labels (layer.bandLabels, DB-sourced — e.g.
+// "median", "p17", "p83", "p05", "p95", "agree"). Only "median" has an
+// explicit German translation; the p-notation labels (p17/p83/...) are
+// standard statistical shorthand understood as-is in German too, so they're
+// deliberately left unchanged — anything not listed here passes through.
+const BAND_LABEL_TRANSLATIONS = {
+  median: 'Median',
+};
+
+export function translateBandLabel(label) {
+  if (!label) return label;
+  return BAND_LABEL_TRANSLATIONS[label.toLowerCase()] || label;
+}

@@ -26,20 +26,35 @@ export const CATEGORY_INFO = {
   },
 };
 
+// Each entry's `name` replaces the raw "BIO01" etc. code everywhere it's
+// shown in the UI (sidebar subcategory heading, Active Layers panel,
+// pixel-value popup header) — see translateVariableName() below. `unit` is
+// the measurement unit for that variable's values, used as the pixel-value
+// popup's percentile-table column header. `title`/`body` are unchanged,
+// still used by the InfoButton popover (title keeps the "BIO1 –" code
+// prefix there since it's useful context inside the detailed popover).
 export const VARIABLE_INFO = {
   bio01: {
+    name: 'Jahresdurchschnittstemperatur (°C)',
+    unit: '°C',
     title: 'BIO1 – Jahresdurchschnittstemperatur (°C)',
     body: 'Die mittlere Lufttemperatur über das gesamte Jahr. Sie ist das allgemeinste Maß dafür, wie warm ein Ort ist, und fasst die Erwärmung im Zeitverlauf am deutlichsten zusammen. Für Gewässer ist sie ein guter Näherungswert für langfristige Änderungen der Wassertemperatur.',
   },
   bio05: {
+    name: 'Höchsttemperatur des wärmsten Monats (°C)',
+    unit: '°C',
     title: 'BIO5 – Höchsttemperatur des wärmsten Monats (°C)',
     body: 'Das Mittel der täglichen Höchsttemperaturen im wärmsten Monat des Jahres, meist Juli oder August. Sie beschreibt die Sommerhitze und ist relevant für Hitzestress, Sauerstoffmangel und die oberen Temperaturgrenzen von kälteliebenden Arten wie Forelle und Äsche.',
   },
   bio06: {
+    name: 'Tiefsttemperatur des kältesten Monats (°C)',
+    unit: '°C',
     title: 'BIO6 – Tiefsttemperatur des kältesten Monats (°C)',
     body: 'Das Mittel der täglichen Tiefsttemperaturen im kältesten Monat des Jahres, meist Januar. Sie beschreibt die Winterkälte und ist relevant für Eisbedeckung, Überwinterungsbedingungen und die Frage, ob sich Warmwasserarten etablieren können.',
   },
   bio12: {
+    name: 'Jahresniederschlag (mm)',
+    unit: 'mm',
     title: 'BIO12 – Jahresniederschlag (mm)',
     body: 'Der gesamte Niederschlag eines Jahres, einschließlich Regen und Schnee. Der Niederschlag speist die Flüsse, Bäche, Seen und das Grundwasser Baden-Württembergs und ist daher ein zentraler Indikator dafür, auf wie viel Wasser die Ökosysteme der Region zählen können.',
   },
@@ -53,4 +68,12 @@ export function getCategoryInfo(category) {
 export function getVariableInfo(subcategory) {
   if (!subcategory) return null;
   return VARIABLE_INFO[subcategory.toLowerCase()] || null;
+}
+
+// Display label used everywhere a variable's raw code ("bio01") would
+// otherwise show — falls back to the raw code for any variable not yet in
+// VARIABLE_INFO, so a future dataset doesn't go blank.
+export function translateVariableName(subcategory) {
+  if (!subcategory) return subcategory;
+  return getVariableInfo(subcategory)?.name || subcategory;
 }

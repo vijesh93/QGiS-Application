@@ -10,6 +10,7 @@
 import React, { useState, useEffect } from 'react';
 import { formatBandLabel } from '../utils/bandLabel';
 import { translateCategoryLabel, translateLayerDisplayName } from '../utils/displayLabels';
+import { translateVariableName } from '../constants/infoContent';
 
 const CATEGORY_COLORS = [
   '#4FC3F7', '#81C784', '#FFB74D', '#F48FB1',
@@ -235,7 +236,7 @@ export default function ActiveLayersLegend({
                         color: '#918C8C', marginBottom: '1px',
                         whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                       }}>
-                        {[translateCategoryLabel(layer.category), layer.subcategory].filter(Boolean).join(' · ')}
+                        {[translateCategoryLabel(layer.category), translateVariableName(layer.subcategory)].filter(Boolean).join(' · ')}
                       </div>
                     )}
                     <div style={{
@@ -245,7 +246,7 @@ export default function ActiveLayersLegend({
                       {translateLayerDisplayName(layer.name)}
                     </div>
                   </div>
-                  {/* "TOP" badge button — pins this layer above every other
+                  {/* "AKTIV" badge button — pins this layer above every other
                       active layer, both on the map and as the pixel-value
                       click popup's target (see useLayers.jsx's
                       topmostLayerId/bringLayerToTop), WITHOUT moving it
@@ -300,7 +301,7 @@ export default function ActiveLayersLegend({
                       e.currentTarget.style.background = 'rgba(145,140,140,0.12)';
                     }}
                   >
-                    TOP
+                    AKTIV
                   </button>
                   {/* Remove button */}
                   <button

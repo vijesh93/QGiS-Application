@@ -6,7 +6,8 @@
 
 import React from 'react';
 import { formatBandLabel } from '../utils/bandLabel';
-import { translateLayerDisplayName } from '../utils/displayLabels';
+import { translateLayerDisplayName, translateBandLabel } from '../utils/displayLabels';
+import { getVariableInfo, translateVariableName } from '../constants/infoContent';
 
 function formatValue(v) {
   if (v === null || v === undefined || Number.isNaN(v)) return 'No data';
@@ -27,7 +28,7 @@ function buildRows(layer, values, selectedBand) {
   if (layer.bandMode === 'distribution' && layer.bandLabels && layer.bandLabels.length) {
     const n = Math.min(layer.bandLabels.length, values.length);
     return Array.from({ length: n }, (_, i) => ({
-      label: layer.bandLabels[i],
+      label: translateBandLabel(layer.bandLabels[i]),
       value: values[i],
     }));
   }
@@ -41,6 +42,12 @@ function buildRows(layer, values, selectedBand) {
 export default function PixelValuePopup({ x, y, layer, selectedBand, values, loading, error, onClose }) {
   if (!layer) return null;
   const rows = buildRows(layer, values, selectedBand);
+  const unit = getVariableInfo(layer.subcategory)?.unit;
+  // The "Perzentil" column header only makes sense for the multi-row
+  // distribution-mode case (median/p17/p83/...) — a single-band/sequence
+  // layer's one row is a timestep, not a percentile, so its unit is shown
+  // inline next to the value instead (see the single-row branch below).
+  const showPercentileHeader = layer.bandMode === 'distribution' && rows.length > 0;
 
   return (
     <div style={{
@@ -68,20 +75,22 @@ export default function PixelValuePopup({ x, y, layer, selectedBand, values, loa
         background:   'rgba(71, 64, 60, 0.9)',
       }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          {/* Subcategory (e.g. the Variable, "bio01") is shown here rather
+          {/* Subcategory (the Variable, e.g. "bio01") is shown here rather
               than baked into display_name — the sidebar already shows it
               as a heading above these layers, so the name itself stays
               short, but the popup has no sidebar context visible, so two
               variables sharing the same time-horizon/kind would otherwise
-              render identical, ambiguous headers. */}
+              render identical, ambiguous headers. Shows the variable's full
+              German name (e.g. "Jahresdurchschnittstemperatur (°C)")
+              instead of the raw code — no longer uppercase/letter-spaced
+              like a short code tag, since it's a readable phrase now. */}
           {layer.subcategory && (
             <div style={{
-              fontSize: '9px', fontWeight: 700,
-              letterSpacing: '0.08em', textTransform: 'uppercase',
+              fontSize: '10px', fontWeight: 700,
               color: '#918C8C', marginBottom: '1px',
               whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
             }}>
-              {layer.subcategory}
+              {translateVariableName(layer.subcategory)}
             </div>
           )}
           <div style={{
@@ -116,6 +125,28 @@ export default function PixelValuePopup({ x, y, layer, selectedBand, values, loa
         {!loading && (error || rows.length === 0) && (
           <div style={{ fontSize: '12px', color: '#918C8C' }}>No data at this point.</div>
         )}
+        {!loading && !error && showPercentileHeader && (
+          <div style={{
+            display: 'flex', justifyContent: 'space-between', gap: '12px',
+            padding: '0 0 3px 0',
+            borderBottom: '1px solid rgba(71,64,60,0.5)',
+          }}>
+            <span style={{
+              fontSize: '10px', fontWeight: 700, letterSpacing: '0.04em',
+              textTransform: 'uppercase', color: '#918C8C',
+            }}>
+              Perzentil
+            </span>
+            {unit && (
+              <span style={{
+                fontSize: '10px', fontWeight: 700, letterSpacing: '0.04em',
+                textTransform: 'uppercase', color: '#918C8C', fontFamily: 'monospace',
+              }}>
+                {unit}
+              </span>
+            )}
+          </div>
+        )}
         {!loading && !error && rows.map((row, i) => (
           <div
             key={i}
@@ -128,6 +159,7 @@ export default function PixelValuePopup({ x, y, layer, selectedBand, values, loa
             <span style={{ fontSize: '12px', color: '#BBB6B5' }}>{row.label}</span>
             <span style={{ fontSize: '12px', color: '#FFFC00', fontFamily: 'monospace' }}>
               {formatValue(row.value)}
+              {!showPercentileHeader && unit && row.value != null && !Number.isNaN(row.value) ? ` ${unit}` : ''}
             </span>
           </div>
         ))}
