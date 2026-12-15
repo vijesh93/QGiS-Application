@@ -30,6 +30,10 @@ function buildRows(layer, values, selectedBand) {
     return Array.from({ length: n }, (_, i) => ({
       label: translateBandLabel(layer.bandLabels[i]),
       value: values[i],
+      // Model agreement ("agree"/"Trendkonsens") is a share of models, not a
+      // value in the variable's own unit (°C/mm) like every other row here —
+      // flagged so it can be set apart visually (see the divider below).
+      isAgreement: layer.bandLabels[i]?.toLowerCase() === 'agree',
     }));
   }
   const band = selectedBand ?? 1;
@@ -148,20 +152,31 @@ export default function PixelValuePopup({ x, y, layer, selectedBand, values, loa
           </div>
         )}
         {!loading && !error && rows.map((row, i) => (
-          <div
-            key={i}
-            style={{
-              display: 'flex', justifyContent: 'space-between', gap: '12px',
-              padding: '3px 0',
-              borderBottom: i < rows.length - 1 ? '1px solid rgba(71,64,60,0.5)' : 'none',
-            }}
-          >
-            <span style={{ fontSize: '12px', color: '#BBB6B5' }}>{row.label}</span>
-            <span style={{ fontSize: '12px', color: '#FFFC00', fontFamily: 'monospace' }}>
-              {formatValue(row.value)}
-              {!showPercentileHeader && unit && row.value != null && !Number.isNaN(row.value) ? ` ${unit}` : ''}
-            </span>
-          </div>
+          <React.Fragment key={i}>
+            {/* Double rule before the model-agreement row — it's a share of
+                models (0–100%), not a value in the unit shown above, so it
+                reads as a different kind of number from the percentile rows
+                above it rather than just another entry in the same list. */}
+            {row.isAgreement && (
+              <div style={{
+                borderTop: '3px double rgba(145,140,140,0.55)',
+                margin: '3px 0 2px 0',
+              }} />
+            )}
+            <div
+              style={{
+                display: 'flex', justifyContent: 'space-between', gap: '12px',
+                padding: '3px 0',
+                borderBottom: i < rows.length - 1 ? '1px solid rgba(71,64,60,0.5)' : 'none',
+              }}
+            >
+              <span style={{ fontSize: '12px', color: '#BBB6B5' }}>{row.label}</span>
+              <span style={{ fontSize: '12px', color: '#FFFC00', fontFamily: 'monospace' }}>
+                {formatValue(row.value)}
+                {!showPercentileHeader && unit && row.value != null && !Number.isNaN(row.value) ? ` ${unit}` : ''}
+              </span>
+            </div>
+          </React.Fragment>
         ))}
       </div>
     </div>

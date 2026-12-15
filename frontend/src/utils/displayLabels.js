@@ -56,12 +56,16 @@ export function translateLayerDisplayName(name) {
 }
 
 // Pixel-value popup row labels (layer.bandLabels, DB-sourced — e.g.
-// "median", "p17", "p83", "p05", "p95", "agree"). Only "median" has an
-// explicit German translation; the p-notation labels (p17/p83/...) are
-// standard statistical shorthand understood as-is in German too, so they're
-// deliberately left unchanged — anything not listed here passes through.
+// "median", "p17", "p83", "p05", "p95", "agree"). "agree" is the model
+// agreement row on delta layers (the share of models whose projected change
+// has the same sign as the median change — see docs/Methodik, Ensemble-
+// Statistik), translated to "Trendkonsens". The p-notation labels
+// (p17/p83/...) are standard statistical shorthand understood as-is in
+// German too, so they're deliberately left unchanged — anything not listed
+// here passes through.
 const BAND_LABEL_TRANSLATIONS = {
   median: 'Median',
+  agree: 'Trendkonsens',
 };
 
 export function translateBandLabel(label) {
