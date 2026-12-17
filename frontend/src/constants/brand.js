@@ -9,6 +9,6 @@ export const APP_TITLE = 'Klimazukunft';
 export const APP_SUBTITLE = 'Baden-Württemberg';
 
 export const ORG_NAME =
-  'Landesanstalt für Entwicklung der Landwirtschaft und der ländlichen Räume Baden-Württemberg (LAZBW)';
+  'Landwirtschaftliches Zentrum Baden-Württemberg (LAZBW)';
 
 export const ORG_SHORT_NAME = 'LAZBW';
