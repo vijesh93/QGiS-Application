@@ -17,5 +17,8 @@
   "barrierefreiheit": {
     "feedbackEmail": "[PLATZHALTER]",
     "feedbackTelefon": "[PLATZHALTER]"
+  },
+  "projektinfo": {
+    "kontaktEmail": "[PLATZHALTER]"
   }
 }
