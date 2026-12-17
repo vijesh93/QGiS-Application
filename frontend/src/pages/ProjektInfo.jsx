@@ -1,12 +1,18 @@
 import LegalPageLayout from '../components/LegalPageLayout';
+import legal from '../config/legal.json';
 
 // Project/methodology background page — explains the reference period,
 // climate scenarios, climate variables, and the data/methodology behind the
 // portal's raster layers. Content is transcribed directly from the
-// stakeholder-reviewed source document (translations/Page_Info_DE_261201.docx,
+// stakeholder-reviewed source document (translations/Page_Info_DE_261215_v2._Clean.docx,
 // gitignored — see .gitignore) rather than read from it at runtime, so this
 // page has no dependency on that file existing. If the source document is
 // revised, this page must be updated by hand to match.
+//
+// The contact email is the one real-world detail on this page, so — like
+// Impressum/Datenschutz/Barrierefreiheit — it comes from
+// frontend/src/config/legal.json (gitignored; copy legal.example.json to
+// legal.json and fill in the real address) rather than being hardcoded here.
 export default function ProjektInfo() {
   return (
     <LegalPageLayout title="Projektinformationen">
@@ -91,7 +97,7 @@ export default function ProjektInfo() {
         <em>Wichtig:</em> Das Portal zeigt nur eine Auswahl der
         Projektergebnisse. Eine vollständige Übersicht der berechneten
         Kennwerte ist im Abschnitt „Modellierte Zeiträume und Variablen"
-        weiter unten verfügbar.
+        verfügbar.
       </p>
       <p>
         Die bioklimatischen Variablen stehen für Baden-Württemberg in einer
@@ -102,10 +108,15 @@ export default function ProjektInfo() {
       </p>
       <p>
         Die Karten-Layer zeigen immer den Median aller Modellprojektionen
-        (siehe Ensemble-Statistik weiter unten), sowohl als Absolutwerte als
-        auch als Änderung gegenüber dem Bezugszeitraum. Ein Klick auf ein
-        Pixel zeigt die Spannweite der Modellprojektionen und die
-        Modellübereinstimmung an diesem Ort.
+        (siehe Methodik), sowohl als Absolutwerte als auch als Änderung
+        gegenüber dem Bezugszeitraum. Ein Klick auf ein Pixel zeigt die
+        Bandbreite der Modellprojektionen an diesem Ort (siehe Bandbreite der
+        Klimaprojektionen). Bei den Änderungs-Layern wird zusätzlich die
+        Modellübereinstimmung angezeigt: der Anteil der Modelle, deren
+        projizierte Änderung in dieselbe Richtung geht wie die Änderung im
+        Median. Hohe Werte bedeuten, dass die Modelle in der Richtung der
+        Änderung weitgehend übereinstimmen; niedrige Werte zeigen, dass die
+        Richtung variabel ist.
       </p>
 
       <h3>BIO1 – Jahresdurchschnittstemperatur (°C)</h3>
@@ -259,13 +270,19 @@ export default function ProjektInfo() {
         <li>
           <strong>Temperaturindizes:</strong> Sommertage, Heiße Tage,
           Frosttage, Eistage, Tropennächte, Länge der Vegetationsperiode,
-          frostfreie Periode, warme Tage (TX90p) und kalte Nächte (TN10p).
+          frostfreie Periode, warme Tage (TX90p: Tage, an denen die
+          Höchsttemperatur über dem 90. Perzentil des Bezugszeitraums
+          1971–2000 liegt) und kalte Nächte (TN10p: Tage, an denen die
+          Tiefsttemperatur unter dem 10. Perzentil des Bezugszeitraums
+          liegt).
         </li>
         <li>
           <strong>Niederschlagsindizes:</strong> Niederschlagstage, Tage mit
           Starkniederschlag und mit sehr starkem Niederschlag,
           Jahresniederschlag, maximaler Tagesniederschlag und Niederschlag
-          an sehr nassen Tagen (R95p).
+          an sehr nassen Tagen (R95p: Niederschlagssumme der Tage, die das
+          95. Perzentil der Niederschlagstage im Bezugszeitraum
+          überschreiten).
         </li>
       </ul>
       <p>
@@ -274,16 +291,44 @@ export default function ProjektInfo() {
         Baden-Württemberg erhältlich.
       </p>
 
-      <h3>Ensemble-Statistik</h3>
+      <h2>Bandbreite der Klimaprojektionen</h2>
       <p>
-        Die 25 globalen Klimamodelle wurden gleich gewichtet kombiniert. Die
-        Karten zeigen immer den Ensemble-Median. Per Klick auf ein Pixel
-        lassen sich zusätzlich das 17.–83. Perzentil (der Bereich, den der
-        IPCC üblicherweise als „wahrscheinlich" bezeichnet) und das breitere
-        5.–95. Perzentil, das 90 % der Modellprojektionen umfasst, sowie die
-        Modellübereinstimmung anzeigen. Die Modellübereinstimmung ist der
-        Anteil der Modelle, deren projizierte Änderung dasselbe Vorzeichen
-        hat wie die Änderung im Median.
+        Kein einzelnes Klimamodell kann die Zukunft exakt vorhersagen. Jedes
+        Modell bildet die Vorgänge im Klimasystem – etwa Wolkenbildung,
+        Niederschlag oder den Austausch mit der Landoberfläche – etwas
+        anders ab und kommt deshalb unter demselben Szenario zu leicht
+        unterschiedlichen Ergebnissen. Deshalb werden die Projektionen
+        mehrerer Modelle gemeinsam ausgewertet. Die 25 globalen
+        Klimamodelle wurden gleich gewichtet kombiniert. Die Karten zeigen
+        immer den Median aller 25 Modelle. Per Klick auf ein Pixel lassen
+        sich zusätzlich das 17.–83. Perzentil (der Bereich, den der IPCC
+        üblicherweise als „wahrscheinlich" bezeichnet) und das breitere
+        5.–95. Perzentil, das 90 % der Modellprojektionen umfasst, anzeigen;
+        bei den Änderungs-Layern außerdem die Modellübereinstimmung. Die
+        Modellübereinstimmung ist der Anteil der Modelle, deren projizierte
+        Änderung dasselbe Vorzeichen hat wie die Änderung im Median. Liegen
+        die Modelle eng beieinander und stimmen sie in der Richtung der
+        Änderung überein, ist das Ergebnis robust; weichen sie stark
+        voneinander ab, ist die künftige Entwicklung an diesem Ort
+        unsicherer.
+      </p>
+
+      <h2>Förderung</h2>
+      <p>
+        Das Projekt KliMP wird vom Ministerium für Ländlichen Raum,
+        Landwirtschaft und Heimat Baden-Württemberg (MLR) im Rahmen des
+        Klima-Maßnahmen-Registers (KMR) des Landes Baden-Württemberg
+        finanziert. Wir danken dem Ministerium für die Förderung und seinen
+        Einsatz für Klimaschutz und Klimawandelanpassung.
+      </p>
+
+      <h2>Kontakt</h2>
+      <p>
+        Fragen, Anregungen und Rückmeldungen zum Portal sowie Datenanfragen
+        richten Sie bitte an:{' '}
+        <a href={`mailto:${legal.projektinfo.kontaktEmail}`}>
+          {legal.projektinfo.kontaktEmail}
+        </a>
       </p>
 
       <h2>Literatur</h2>
